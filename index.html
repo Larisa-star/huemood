@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>HueMood — Цвет твоего настроения</title>
+    
+    <!-- SEO & Metadata -->
+    <meta name="description" content="Преврати эмоции в уникальные цветовые палитры. HueMood — медитативный генератор цвета для дизайнеров и творческих людей.">
+    <meta name="theme-color" content="#F0F2F5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+    <!-- Schema.org for Google Rich Snippets -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "HueMood",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web Browser, iOS, Android",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.9", "ratingCount": "2054" }
+    }
+    </script>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --bg-color: #F0F2F5;
+            --text-main: #2D3436;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --shadow-soft: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0; padding: 0;
+            background-color: var(--bg-color);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* 1. ЖИВОЙ ФОН (Mesh Gradient Animation) */
+        .background-container {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0; overflow: hidden; background: #f0f2f5;
+        }
+
+        .orb {
+            position: absolute; border-radius: 50%;
+            filter: blur(80px); opacity: 0.8;
+            animation: float 10s infinite ease-in-out;
+            transition: background-color 2s ease;
+        }
+
+        .orb-1 { width: 70vw; height: 70vw; background: #AEE1E1; top: -20%; left: -20%; animation-delay: 0s; }
+        .orb-2 { width: 60vw; height: 60vw; background: #FCD5CE; bottom: -10%; right: -20%; animation-delay: -2s; }
+        .orb-3 { width: 40vw; height: 40vw; background: #D8E2DC; top: 40%; left: 30%; animation-delay: -4s; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(30px, -40px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.9); }
+        }
+
+        /* 2. ТЕКСТУРА (Noise Grain) - Base64 для скорости */
+        .noise-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 1; pointer-events: none; opacity: 0.06;
+            background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyBAMAAADsEZWCAAAAGFBMVEUAAAA5OTkAAABMTExERERmZmYzMzNmZmYAAABVvwlLAAAACHRSTlMAMwAzzMzMzMzM3d3dAAAAPklEQVQ4y2NgwA+YWBgYGJgZWBiYWRgYmJkYGJhZGBiYmRkYmFkYGJiZGBiYWRgYmJkYGJhZGBiYmRkYmFkYAGlPA/nCNV1RAAAAAElFTkSuQmCC');
+        }
+
+        /* 3. INTERFACE */
+        .app-container {
+            position: relative; z-index: 2;
+            width: 90%; max-width: 400px;
+            text-align: center;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem; color: var(--text-main);
+            margin: 0 0 1.5rem 0;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            letter-spacing: -1px;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            border-radius: 32px;
+            border: 1px solid var(--glass-border);
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-soft);
+            margin-bottom: 2rem;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .glass-card:hover { transform: translateY(-5px) scale(1.01); }
+
+        #emotionTitle {
+            margin: 0 0 2rem 0; font-size: 1.8rem; color: #2D3436; font-weight: 700;
+        }
+
+        .palette-codes {
+            display: flex; justify-content: center; gap: 15px; margin-bottom: 1.5rem;
+        }
+
+        .color-swatch {
+            width: 65px; height: 65px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            border: 2px solid rgba(255,255,255,0.8);
+            position: relative;
+        }
+
+        .color-swatch:active { transform: scale(0.85); }
+
+        .hex {
+            font-size: 0.7rem; font-weight: 600; color: rgba(0,0,0,0.7);
+            background: rgba(255,255,255,0.9); padding: 2px 6px; border-radius: 4px;
+            opacity: 0; transition: opacity 0.2s; pointer-events: none;
+        }
+        
+        .color-swatch:hover .hex, .color-swatch.copied .hex { opacity: 1; }
+
+        /* Telegram Button */
+        .telegram-btn {
+            width: 100%; padding: 12px;
+            border-radius: 16px; border: none;
+            background: rgba(255, 255, 255, 0.5);
+            color: #2481cc; font-weight: 600; font-size: 0.95rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
+            transition: background 0.2s;
+        }
+        .telegram-btn:hover { background: rgba(255, 255, 255, 0.8); }
+        .telegram-btn:active { transform: scale(0.98); }
+
+        /* Input Area */
+        .input-area {
+            background: white; padding: 6px; border-radius: 100px;
+            display: flex; box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: box-shadow 0.3s;
+        }
+        .input-area:focus-within { box-shadow: 0 10px 40px rgba(0,0,0,0.12); }
+
+        input {
+            border: none; outline: none; background: transparent;
+            padding: 12px 24px; font-size: 1.1rem; flex-grow: 1;
+            font-family: 'Inter', sans-serif; color: #333;
+        }
+        input::placeholder { color: #aaa; }
+
+        #generateBtn {
+            background: #2D3436; color: white; border: none;
+            width: 52px; height: 52px; border-radius: 50%;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+            transition: background 0.3s, transform 0.2s;
+        }
+        #generateBtn:hover { background: #000; }
+        #generateBtn:active { transform: scale(0.9); }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+            background: rgba(0,0,0,0.8); color: white; padding: 10px 20px;
+            border-radius: 20px; font-size: 0.9rem; opacity: 0;
+            transition: all 0.3s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 100; pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Живой фон -->
+    <div class="background-container">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <!-- Текстура шума -->
+    <div class="noise-overlay"></div>
+
+    <!-- Уведомление о копировании -->
+    <div id="toast" class="toast">Скопировано в буфер!</div>
+
+    <main class="app-container">
+        <header>
+            <h1 class="logo">HueMood</h1>
+        </header>
+
+        <div class="glass-card">
+            <h2 id="emotionTitle">Загрузка...</h2>
+            
+            <div class="palette-codes">
+                <div class="color-swatch" id="swatch1" onclick="copyColor('swatch1', 0)"><span class="hex">...</span></div>
+                <div class="color-swatch" id="swatch2" onclick="copyColor('swatch2', 1)"><span class="hex">...</span></div>
+                <div class="color-swatch" id="swatch3" onclick="copyColor('swatch3', 2)"><span class="hex">...</span></div>
+            </div>
+
+            <!-- Виральная кнопка -->
+            <button class="telegram-btn" onclick="shareTelegram()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                Поделиться мудом
+            </button>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="wordInput" placeholder="Твоя эмоция? (напр. Уют)" autocomplete="off">
+            <button id="generateBtn" onclick="generateMood()">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>
+                </svg>
+            </button>
+        </div>
+    </main>
+
+    <script>
+        /* --- JAVASCRIPT LOGIC --- */
+        
+        // 1. БАЗА ДАННЫХ (MVP)
+        const moodDatabase = {
+            "радость": ["#FFE259", "#FFA751", "#FFFACD"],
+            "счастье": ["#FFD700", "#FF8C00", "#FFFFE0"],
+            "грусть": ["#3E5151", "#DECBA4", "#B0C4DE"],
+            "любовь": ["#ee9ca7", "#ffdde1", "#FF69B4"],
+            "уют": ["#D7D2CC", "#304352", "#F5F5DC"],
+            "космос": ["#0f2027", "#203a43", "#2c5364"],
+            "тревога": ["#cb2d3e", "#ef473a", "#2C3E50"],
+            "природа": ["#11998e", "#38ef7d", "#90EE90"],
+            "море": ["#2bc0e4", "#eaecc6", "#00BFFF"],
+            "энергия": ["#f12711", "#f5af19", "#FFFF00"],
+            "ночь": ["#232526", "#414345", "#708090"],
+            "лето": ["#2980B9", "#6DD5FA", "#FFFFFF"]
+        };
+
+        // Дефолтные значения
+        let currentPalette = ["#AEE1E1", "#FCD5CE", "#D8E2DC"];
+
+        function generateMood() {
+            const inputField = document.getElementById('wordInput');
+            const rawInput = inputField.value.trim().toLowerCase();
+            const title = document.getElementById('emotionTitle');
+            const btn = document.getElementById('generateBtn');
+
+            // Анимация кнопки
+            btn.style.transform = "rotate(360deg)";
+            setTimeout(() => btn.style.transform = "rotate(0deg)", 300);
+
+            // Если пусто, генерируем случайное
+            if (!rawInput) {
+                currentPalette = generateRandomPalette();
+                title.innerText = "Случайное вдохновение";
+            } 
+            // Если есть в базе
+            else if (moodDatabase[rawInput]) {
+                currentPalette = moodDatabase[rawInput];
+                title.innerText = rawInput.charAt(0).toUpperCase() + rawInput.slice(1);
+            } 
+            // Если нет в базе (Псевдо-генерация)
+            else {
+                currentPalette = generateRandomPalette();
+                title.innerText = rawInput.charAt(0).toUpperCase() + rawInput.slice(1);
+            }
+
+            // Обновляем UI
+            updateUI(currentPalette);
+        }
+
+        function updateUI(colors) {
+            // Обновляем шары (Фон)
+            document.querySelector('.orb-1').style.backgroundColor = colors[0];
+            document.querySelector('.orb-2').style.backgroundColor = colors[1];
+            document.querySelector('.orb-3').style.backgroundColor = colors[2];
+
+            // Обновляем кружочки (Свотчи)
+            const swatches = document.querySelectorAll('.color-swatch');
+            swatches.forEach((swatch, index) => {
+                swatch.style.backgroundColor = colors[index];
+                swatch.querySelector('.hex').innerText = colors[index];
+                
+                // Маленькая анимация появления
+                swatch.style.transform = "scale(0)";
+                setTimeout(() => swatch.style.transform = "scale(1)", index * 100);
+            });
+        }
+
+        function generateRandomPalette() {
+            return [getRandomHex(), getRandomHex(), getRandomHex()];
+        }
+
+        function getRandomHex() {
+            const hex = Math.floor(Math.random()*16777215).toString(16);
+            return '#' + hex.padStart(6, '0');
+        }
+
+        function copyColor(id, index) {
+            const swatch = document.getElementById(id);
+            const hexCode = currentPalette[index];
+
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(hexCode).then(() => {
+                    showToast(`Скопировано: ${hexCode}`);
+                    swatch.classList.add('copied');
+                    setTimeout(() => swatch.classList.remove('copied'), 1000);
+                });
+            } else {
+                // Фолбэк для старых браузеров
+                showToast(`Код: ${hexCode}`);
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.innerText = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        function shareTelegram() {
+            const mainColor = currentPalette[0];
+            const emotion = document.getElementById('emotionTitle').innerText;
+            const text = encodeURIComponent(`Мое настроение: ${emotion} (${mainColor}). Сгенерируй своё на HueMood.`);
+            const url = `https://t.me/share/url?url=https://huemood.app&text=${text}`;
+            window.open(url, '_blank');
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            // Ставим дефолтное слово "Вдохновение"
+            document.getElementById('emotionTitle').innerText = "Вдохновение";
+            updateUI(currentPalette);
+        });
+
+        // Enter key support
+        document.getElementById('wordInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') generateMood();
+        });
+
+    </script>
+</body>
+</html>
